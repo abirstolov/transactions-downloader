@@ -13,12 +13,13 @@ LOGIN_URL = "https://www.max.co.il/login"
 DOWNLOAD_URL = "https://www.max.co.il/api/registered/transactionDetails/getTransactionsAndGraphs"
 USERNAME = "fadeviaje@hotmail.com"
 PASSWORD = "dSPtp5FU5q"
+DEBUG = False
 
 def main():
     print("Getting transactions from max.co.il")
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=not DEBUG)
         page = browser.new_page()
         
         # Login
@@ -39,7 +40,8 @@ def main():
         print("Login button text:", login_button.inner_text())
         # page.click('#login-password > app-user-login-form > form > div.button-wrapper > button')
         # page.wait_for_load_state("networkidle")
-        input("Press Enter to click the login button and continue...")
+        if DEBUG:
+            input("Press Enter to click the login button and continue...")
         login_button.click()
         # wait for network to be idle after the click (adjust timeout as needed)
         try:
@@ -58,8 +60,8 @@ def main():
         # input("Press Enter to click on פירוט חיובים button and continue...")
         # charges_details_button = page.locator("//a[normalize-space(.)='פירוט חיובים']")
         # charges_details_button.click()
-        
-        input("Press Enter to attempt to download the json transactions...")
+        if DEBUG:
+            input("Press Enter to attempt to download the json transactions...")
         # Use the already-logged-in page to request the API so cookies/credentials are included.
         try:
             json_data = page.evaluate("(url) => fetch(url, {credentials: 'include'}).then(r => r.json())", DOWNLOAD_URL)
@@ -84,7 +86,8 @@ def main():
         # download_page.wait_for_load_state("networkidle", timeout=10000)
         # print("Page content (JSON response):")
         # print(download_page.content())
-        input("Press Enter to close the browser...")
+        if DEBUG:
+            input("Press Enter to close the browser...")
         browser.close()
     
 if __name__ == "__main__":
